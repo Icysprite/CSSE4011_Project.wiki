@@ -2,28 +2,65 @@
 
 ## Project Description
 
-Black-Valetudo is an embedded data muling system for environmental and air quality evaluation in Building 78. The system uses fixed sensor nodes to collect environmental readings such as temperature, humidity, pressure, and available air-quality/gas sensor data. Instead of continuously sending data to a base station, each fixed node stores records locally.
+**Black-Valetudo** is a BLE-based data muling system designed for environmental and air-quality-related evaluation in Building 78.
 
-A mobile BLE mule node is then carried through the area. When it comes close to a fixed sensor node, it discovers the node, connects over BLE, downloads stored records, and stores them locally. The mule later connects to a BLE base node and uploads all collected data. The base node forwards the received data to a PC dashboard.
+The system uses fixed sensor nodes to periodically collect environmental readings and store them locally. A mobile mule node is then carried near the fixed nodes to collect stored records over Bluetooth Low Energy. The mule later uploads the collected data to a base node, which forwards the data to a PC dashboard for visualisation and analysis.
+
+The project demonstrates a **store-carry-forward** data collection model. Instead of requiring every fixed sensor node to maintain a continuous connection to the base station, data is collected opportunistically when the mule comes within BLE range.
 
 ## User Scenario
 
-In a building environment, fixed sensor nodes may be placed in rooms, labs, corridors, or other indoor locations. These nodes may be battery powered and may not always have a reliable direct connection to a central base station. Instead of requiring continuous transmission, a mobile data mule periodically visits the area and collects stored data from each node.
+In Building 78, fixed sensor nodes may be placed in different rooms or indoor areas to monitor environmental conditions. These nodes may be battery powered and may not always have reliable direct communication with a base station.
 
-This is useful when:
+A user or technician carries the mobile mule through the building. As the mule passes near each fixed sensor node, it automatically discovers the node, connects over BLE, retrieves stored records, and saves the data locally.
 
-- Sensor nodes need to save power.
-- Wireless range to the base station is limited.
-- Continuous real-time updates are not required.
-- Data can be collected periodically in batches.
-- A portable collector can gather data during routine movement through the building.
+When the mule returns to the base node, it uploads all collected records. The dashboard then displays environmental readings and analysis results.
+
+## Motivation
+
+This system is useful when:
+
+- Fixed sensor nodes are battery powered.
+- Continuous wireless transmission is not desired.
+- Direct communication between every sensor node and the base station is unreliable.
+- Periodic batch collection is acceptable.
+- The system needs to reduce radio usage and support low-power sensing.
 
 ## Main Concept
 
-The key concept is:
+The core data muling concept is:
 
 ```text
 store → carry → forward
-Fixed sensor nodes store records.
-The mobile mule carries records between fixed nodes and base node.
-The base node forwards the final data to a dashboard.
+```
+
+Fixed sensor nodes store data locally.
+
+The mobile mule carries the data between sensor nodes and the base node.
+
+The base node forwards the collected data to the dashboard.
+
+## Project Objectives
+
+The project aims to:
+
+1. Develop fixed BLE sensor nodes that collect and buffer environmental readings.
+2. Develop a mobile BLE mule that discovers sensor nodes and retrieves stored records.
+3. Develop a BLE base node that receives uploaded data from the mule.
+4. Forward received data from the base node to a PC dashboard.
+5. Analyse collected readings using an environmental condition scoring algorithm.
+6. Demonstrate a power-aware embedded sensing approach using periodic sampling and batch data transfer.
+
+## Expected Final Outcome
+
+The final system should demonstrate the following complete pipeline:
+
+```text
+Sensor reading
+→ local buffering
+→ BLE collection by mobile mule
+→ BLE upload to base node
+→ USB serial transfer to PC
+→ dashboard visualisation
+→ environmental condition classification
+```
