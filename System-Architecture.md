@@ -13,8 +13,11 @@ The system consists of four main components:
 
 | Node | Planned Hardware | Role |
 |---|---|---|
-| Fixed Sensor Node A | Thingy:52 | Collects and stores environmental readings |
-| Fixed Sensor Node B | Thingy:52 | Collects and stores environmental readings |
+| Fixed Sensor Node 1 | Thingy:52 | Collects and stores environmental readings |
+| Fixed Sensor Node 2 | Thingy:52 | Collects and stores environmental readings |
+| Fixed Sensor Node 3 | Thingy:52 | Collects and stores environmental readings |
+| Fixed Sensor Node 4 | Thingy:52 | Collects and stores environmental readings |
+| Fixed Sensor Node 5 | Thingy:52 | Collects and stores environmental readings |
 | Mobile Mule Node | nRF52840 board | Collects stored data from fixed nodes using BLE |
 | Base Node | nRF52840 board | Receives data from mule and forwards it to PC |
 | Dashboard | Laptop / PC | Displays and analyses collected data |
@@ -22,8 +25,11 @@ The system consists of four main components:
 ## High-Level System Flow
 
 ```text
-Thingy:52 Sensor Node A
-Thingy:52 Sensor Node B
+Thingy:52 Sensor Node 1
+Thingy:52 Sensor Node 2
+Thingy:52 Sensor Node 3
+Thingy:52 Sensor Node 4
+Thingy:52 Sensor Node 5
         ↓ BLE
 nRF52840 Mobile Mule
         ↓ BLE
@@ -36,11 +42,14 @@ PC Dashboard
 
 ```mermaid
 flowchart LR
-    A["Thingy:52 Sensor Node A<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C["nRF52840 Mobile Mule<br/>BLE Central<br/>Record Storage"]
-    B["Thingy:52 Sensor Node B<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C
+    A1["Thingy:52 Sensor Node 1<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C["nRF52840 Mobile Mule<br/>BLE Central<br/>Record Storage"]
+    A2["Thingy:52 Sensor Node 2<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C
+    A3["Thingy:52 Sensor Node 3<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C
+    A4["Thingy:52 Sensor Node 4<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C
+    A5["Thingy:52 Sensor Node 5<br/>Environmental Sensors<br/>Local Record Buffer"] -->|BLE Collection| C
+
     C -->|BLE Upload| D["nRF52840 Base Node<br/>BLE Peripheral<br/>USB Serial Bridge"]
     D -->|USB Serial| E["PC Dashboard<br/>Visualisation<br/>Environmental Analysis"]
-    D --> F["Status Output<br/>LED / Buzzer / Display"]
 ```
 
 ## Data Flow
