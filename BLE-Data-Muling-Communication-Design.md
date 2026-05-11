@@ -92,7 +92,7 @@ sequenceDiagram
 
 ```json
 {
-  "node_id": "NODE_A",
+  "node_id": "NODE_1",
   "record_id": 15,
   "timestamp_s": 120,
   "temperature_c": 24.3,
