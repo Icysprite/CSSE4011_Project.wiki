@@ -14,8 +14,11 @@ The base node then forwards the received data to the PC dashboard using USB seri
 ## Network Topology
 
 ```text
-Fixed Sensor Node A
-Fixed Sensor Node B
+Fixed Sensor Node 1
+Fixed Sensor Node 2
+Fixed Sensor Node 3
+Fixed Sensor Node 4
+Fixed Sensor Node 5
         ↓ BLE
 Mobile Mule Node
         ↓ BLE
