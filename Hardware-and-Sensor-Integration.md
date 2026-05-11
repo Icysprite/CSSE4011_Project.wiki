@@ -4,7 +4,7 @@
 
 | Component | Quantity | Purpose |
 |---|---:|---|
-| Thingy:52 | 2 | Fixed environmental sensor nodes |
+| Thingy:52 | 5 | Fixed environmental sensor nodes |
 | nRF52840 board | 1 | Mobile BLE data mule |
 | nRF52840 board | 1 | BLE base node |
 | Laptop / PC | 1 | Dashboard and data logging |
@@ -32,7 +32,6 @@ The system will collect available readings such as:
 | Humidity | Comfort and mould-risk indication |
 | Pressure | Environmental trend and context |
 | Air quality / gas reading, if available | Air-quality-related indication |
-| Battery level | Sensor node health monitoring |
 | Timestamp | Data freshness tracking |
 | Record ID | Record ordering and duplicate prevention |
 
