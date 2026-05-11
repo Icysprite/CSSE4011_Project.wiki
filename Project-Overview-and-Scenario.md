@@ -2,11 +2,9 @@
 
 ## Project Description
 
-**Black-Valetudo** is a BLE-based data muling system designed for environmental and air-quality-related evaluation in Building 78.
+**Black-Valetudo** is a BLE-based data muling system designed for air quality evaluation in Building 78 at UQ.
 
-The system uses fixed sensor nodes to periodically collect environmental readings and store them locally. A mobile mule node is then carried near the fixed nodes to collect stored records over Bluetooth Low Energy. The mule later uploads the collected data to a base node, which forwards the data to a PC dashboard for visualisation and analysis.
-
-The project demonstrates a **store-carry-forward** data collection model. Instead of requiring every fixed sensor node to maintain a continuous connection to the base station, data is collected opportunistically when the mule comes within BLE range.
+The system deploys five Thingy 52 platforms as fixed-position sensors in the building. The sensors operate in an energy efficient mode and periodically collects and stores air quality data locally. The muling node synchronises the air quality data when it's close to the sensors using BLE protocal and uploads the data to the base node when it's nearby. The base node process the raw data into an air quality rating and reflects summarised results on the dashboard.
 
 ## User Scenario
 
