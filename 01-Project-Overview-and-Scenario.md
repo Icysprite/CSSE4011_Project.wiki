@@ -4,7 +4,7 @@
 
 **Black-Valetudo** is a BLE mesh sensing system designed for air quality evaluation in sparse indoor environments such as libraries. The system deploys five Thingy 52 platforms as fixed-position sensor nodes distributed across a monitored space. Nodes operate in an energy-efficient mode, periodically waking via RTC interrupt to sample environmental conditions and participating in a BLE flooding protocol to propagate data across the mesh.
 
-A mobile nRF52840 node passively receives flooded data from whichever mesh nodes are in range and maintains a permanent Nordic UART Service (NUS) connection to a fixed base node. The base node communicates with a PC over USB serial, which handles database upload and dashboard rendering. The PC also issues commands back into the system via the same serial link using JSON.
+A mobile nRF52840 node passively receives flooded data from whichever mesh nodes are in range and maintains a permanent Nordic UART Service (NUS) connection to a fixed base node. The base node communicates with a PC over USB serial, which handles database upload and dashboard rendering. A buzzer connected to the base node provides a local alert when air quality readings cross a poor threshold. The PC also issues commands back into the system via the same serial link using JSON.
 
 ## User Scenario
 
@@ -52,6 +52,7 @@ The project aims to:
 5. Forward received sensor data from the base node to a PC dashboard backed by a database.
 6. Analyse collected readings using an environmental condition scoring algorithm, with potential for HVAC integration.
 7. Demonstrate a power-aware embedded sensing approach using occupancy-adaptive sampling and mesh-propagated batch delivery.
+8. Provide a local alert mechanism via a buzzer connected to the base node, triggered when environmental condition scoring indicates poor air quality.
 
 ## Expected Final Outcome
 
@@ -72,4 +73,6 @@ PC issues JSON command (e.g. start measuring)
 → serial transfer to PC
 → database storage and dashboard visualisation
 → environmental condition classification
+→ environmental condition classification
+→ buzzer alert triggered at base node if air quality threshold exceeded
 ```
