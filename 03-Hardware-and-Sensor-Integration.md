@@ -1,77 +1,62 @@
 # Hardware and Sensor Integration
 
 ## Hardware List
-
 | Component | Quantity | Purpose |
 |---|---:|---|
 | Thingy:52 | 5 | Fixed environmental sensor nodes |
-| nRF52840 board | 1 | Mobile BLE data mule |
-| nRF52840 board | 1 | BLE base node |
+| nRF52840 board | 2 | Mobile node and base node |
+| Buzzer | 1 | Audio alert for poor air quality at base node |
 | Laptop / PC | 1 | Dashboard and data logging |
-| LED / buzzer / display | 1 | Status output or warning actuator |
 
 ## Fixed Sensor Nodes
-
-The fixed sensor nodes are planned to use Thingy:52 boards. These boards are suitable for this project because they support Bluetooth Low Energy and include built-in environmental sensors.
+The fixed sensor nodes use Thingy:52 boards. These boards are suitable for this project because they support Bluetooth Low Energy and include built-in environmental sensors.
 
 Each fixed sensor node will:
-
-- read environmental sensor data,
-- create timestamped records,
-- store records locally,
-- advertise node status over BLE,
-- transfer stored records when the mule connects.
+- wake periodically on an RTC interrupt,
+- enter a short listen window to receive commands propagated through the mesh,
+- acknowledge received commands back through the mesh,
+- sample environmental sensor data on confirmation,
+- broadcast readings into the mesh and rebroadcast readings received from neighbouring nodes,
+- return to sleep until the next RTC cycle.
 
 ## Sensor Data
 
-The system will collect available readings such as:
+The Thingy:52 includes the following sensors relevant to this project:
 
-| Data | Purpose |
-|---|---|
-| Temperature | Indoor comfort evaluation |
-| Humidity | Comfort and mould-risk indication |
-| Pressure | Environmental trend and context |
-| Air quality / gas reading, if available | Air-quality-related indication |
-| Timestamp | Data freshness tracking |
-| Record ID | Record ordering and duplicate prevention |
+| Sensor | Data | Purpose |
+|---|---|---|
+| HTS221 | Temperature, Humidity | Indoor comfort evaluation |
+| CCS811 | eCO2, TVOC | Air quality indication |
 
-## Mobile Mule Node
+All readings will include a timestamp for data freshness tracking and a record ID for ordering and duplicate prevention.
 
-The mobile mule uses an nRF52840 board. It will be carried near the fixed sensor nodes to collect stored data over BLE.
+## Mobile Node
+The mobile node uses an nRF52840 board. It passively receives data flooded through the BLE mesh and relays it to the base node.
 
-The mobile mule will:
-
-- scan for fixed sensor nodes,
-- identify valid nodes from advertisements,
-- connect to selected nodes,
-- request stored records,
-- buffer received records,
-- later upload collected records to the base node.
+The mobile node will:
+- passively listen for BLE advertisements flooded from sensor nodes in range,
+- receive environmental readings propagated through the mesh,
+- maintain a permanent NUS connection to the base node,
+- forward received data continuously to the base node over NUS,
+- relay commands received from the base node back into the mesh.
 
 ## Base Node
-
-The base node uses another nRF52840 board and remains connected to the PC by USB.
+The base node uses an nRF52840 board and remains connected to the PC by USB.
 
 The base node will:
-
-- advertise as the upload destination,
-- receive collected records from the mule over BLE,
-- acknowledge successful upload,
-- forward records to the PC dashboard over USB serial,
-- optionally trigger a local status output.
+- maintain a permanent NUS connection to the mobile node,
+- forward received sensor data to the PC over USB serial,
+- receive JSON commands from the PC and relay them to the mobile node,
+- trigger the buzzer when an air quality alert threshold is crossed.
 
 ## Actuator / Status Output
+A buzzer is the planned actuator for this project, connected to the base node. It will provide a local audio alert when air quality readings are classified as poor. Additional status outputs such as an LED, display, or dashboard notification may also be considered as the project develops.
 
-The project will include a simple actuator or status output, such as an LED, buzzer, speaker, or display.
+Possible system states and outputs include:
 
 | System State | Output Example |
 |---|---|
-| Data collected successfully | Green LED or short beep |
-| Upload completed | LED blink or dashboard message |
-| Poor condition detected | Warning sound or red LED |
-| Stale data detected | Warning indicator |
-| BLE transfer error | Error blink pattern |
-
-## Backup Hardware Plan
-
-If Thingy:52 sensor integration becomes difficult, the backup plan is to use available temperature, humidity, and pressure sensor modules connected to an nRF board. The overall data muling architecture would remain unchanged.
+| Poor air quality detected | Buzzer alert |
+| Node failed to acknowledge | Dashboard alert |
+| Data received successfully | Dashboard notification |
+| BLE transfer error | Dashboard error indicator |
