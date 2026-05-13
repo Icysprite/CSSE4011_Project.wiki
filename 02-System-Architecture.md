@@ -131,10 +131,10 @@ flowchart TD
 
 ## Power-Aware Architecture
 The fixed sensor nodes do not continuously sample or transmit. Instead, they:
-- sleep in a low-power state between cycles,
-- wake on a periodic RTC interrupt,
-- enter a short listen window to receive commands from the network,
-- sample and flood data on confirmation,
-- return to sleep until the next RTC cycle.
+- sleep in a low-power state by default,
+- wake periodically to open a short listen window,
+- return to sleep if no command is received,
+- begin continuous sampling and flooding upon receiving a `CMD_MEASURE`,
+- continue sampling until explicitly commanded to stop via `CMD_SLEEP`.
 
-This approach significantly reduces radio usage and extends battery life compared to continuous transmission. As a practical example, in a sparse indoor environment such as a library, sampling activity could be tied to occupancy patterns — nodes commanded to sample more frequently during busy periods and less so during quiet hours — without any change to the underlying power architecture.
+This approach significantly reduces radio usage and extends battery life compared to continuous transmission. As a practical example, in a sparse indoor environment such as a library, nodes can be commanded to sample during busy periods and put to sleep during quiet hours, without any change to the underlying power architecture.
