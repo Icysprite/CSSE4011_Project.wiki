@@ -1,100 +1,67 @@
 # Data Analysis and Algorithm Scheme
 
 ## Algorithm Overview
+The project uses a linear Kalman filter to fuse raw sensor readings from all five nodes into a refined building-wide air quality estimate. Two independent Kalman filters run on the base node — one for eCO2 and one for TVOC. The output of each filter is compared against a threshold to classify air quality and trigger alerts.
 
-The project uses data fusion and scoring to convert raw environmental readings into a higher-level room condition result.
+## Linear Kalman Filter
 
-Raw sensor readings include:
+The Kalman filter treats the true air quality level (eCO2 or TVOC) as a hidden scalar state that evolves slowly over time. Each of the five sensor nodes provides an independent noisy measurement of this hidden state.
 
-- temperature
-- humidity
-- pressure
-- air quality reading
-- battery level
-- timestamp
-
-These values are filtered, normalised, and combined into a condition score.
-
-## Sensor Filtering
-
-Sensor readings can fluctuate due to noise or short-term variation. A simple exponential smoothing filter can be applied:
-
+**Process model:**
 ```text
-filtered_value = alpha × new_value + (1 - alpha) × previous_filtered_value
+x_k = x_(k-1) + w_k
+```
+Where:
+- `x_k` is the estimated true air quality at time k
+- `w_k` is process noise, modelling slow drift in air quality (Gaussian, zero mean, covariance Q)
+
+**Measurement model:**
+```text
+z_k = x_k + v_k
+```
+Where:
+- `z_k` is the sensor reading from a node
+- `v_k` is measurement noise from the CCS811 sensor (Gaussian, zero mean, covariance R)
+
+**Filter steps:**
+
+Predict:
+```text
+x̂_k|k-1 = x̂_(k-1)
+P_k|k-1  = P_(k-1) + Q
 ```
 
-This reduces noise before the dashboard performs analysis.
-
-## Environmental Condition Score
-
-The dashboard calculates a fused environmental risk score using multiple sensor inputs.
-
-Example model:
-
+Update (applied once per node reading):
 ```text
-risk_score =
-    0.35 × humidity_risk +
-    0.30 × temperature_risk +
-    0.25 × air_quality_risk +
-    0.10 × pressure_anomaly_risk
+K_k = P_k|k-1 / (P_k|k-1 + R)
+x̂_k = x̂_k|k-1 + K_k × (z_k - x̂_k|k-1)
+P_k = (1 - K_k) × P_k|k-1
 ```
+
+Where:
+- `K_k` is the Kalman gain
+- `P` is the error covariance
+- `Q` is the process noise covariance (tunable)
+- `R` is the measurement noise covariance (tunable, per CCS811 characteristics)
+
+The update step is applied independently for each of the five node readings received, sequentially updating the state estimate as each measurement arrives.
 
 ## Condition Classification
 
-| Risk Score | Classification |
+The Kalman filter output for each sensor type is compared against fixed thresholds to classify air quality:
+
+**eCO2 classification:**
+| eCO2 Estimate (ppm) | Classification |
 |---|---|
-| 0.00 – 0.45 | Good |
-| 0.45 – 0.75 | Warning |
-| 0.75 – 1.00 | Poor |
-| Data too old | Stale Data |
+| < 1000 | Good |
+| 1000 – 2000 | Warning |
+| > 2000 | Poor |
 
-## Data Freshness Algorithm
-
-Because the project uses data muling, data may not always be real-time. The dashboard therefore tracks data freshness.
-
-```text
-data_age = current_time - record_timestamp
-```
-
-If the data age exceeds a threshold, the dashboard marks the node as stale.
-
-| Data Age | Status |
-|---:|---|
-| 0–60 s | Fresh |
-| 60–300 s | Acceptable |
-| >300 s | Stale |
-
-## Mule Collection Priority Algorithm
-
-The mobile mule can prioritise which sensor node to collect from first. This makes the data muling behaviour more intelligent.
-
-Example:
-
-```text
-collection_priority =
-    0.40 × data_age_score +
-    0.25 × stored_record_score +
-    0.20 × previous_risk_score +
-    0.10 × battery_low_score +
-    0.05 × rssi_score
-```
-
-| Factor | Reason |
+**TVOC classification:**
+| TVOC Estimate (ppb) | Classification |
 |---|---|
-| Data age | Older data should be collected sooner |
-| Stored record count | Nodes with more buffered records have higher priority |
-| Previous risk score | Higher-risk areas should be checked earlier |
-| Battery level | Low-battery nodes may need urgent collection |
-| BLE RSSI | Stronger signal may indicate easier connection |
+| < 220 | Good |
+| 220 – 660 | Warning |
+| > 660 | Poor |
 
-## Why This Satisfies the Algorithm Requirement
-
-The project does not only transmit data. It also:
-
-- filters sensor readings,
-- fuses multiple environmental inputs,
-- classifies room condition,
-- tracks data freshness,
-- prioritises mule collection.
-
-This provides a non-trivial algorithmic component beyond basic BLE communication.
+If either eCO2 or TVOC is classified as Poor, the base node triggers the buzzer and raises an alert to the PC dashboard. Warning conditions are reported to the dashboard but do not trigger the buzzer.
