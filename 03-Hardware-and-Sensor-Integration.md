@@ -12,12 +12,12 @@
 The fixed sensor nodes use Thingy:52 boards. These boards are suitable for this project because they support Bluetooth Low Energy and include built-in environmental sensors.
 
 Each fixed sensor node will:
-- wake periodically on an RTC interrupt,
+- wake periodically after a configured sleep interval,
 - enter a short listen window to receive commands propagated through the mesh,
 - acknowledge received commands back through the mesh,
-- sample environmental sensor data on confirmation,
+- begin sampling and flooding data upon receiving a wake/measure command,
 - broadcast readings into the mesh and rebroadcast readings received from neighbouring nodes,
-- return to sleep until the next RTC cycle.
+- return to sleep upon receiving a sleep command or if no command is heard within the listen window.
 
 ## Sensor Data
 
