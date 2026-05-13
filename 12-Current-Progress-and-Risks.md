@@ -9,7 +9,7 @@
 - Planned mobile mule: nRF52840 board.
 - Planned base node: nRF52840 board.
 - Wireless protocol selected: Bluetooth Low Energy.
-- Dashboard approach selected: PC dashboard receiving data from base node over USB serial.
+- Dashboard approach selected: PC dashboard receiving data from base node over USB serial (Grafana, Influxdb).
 - Main algorithm selected: environmental condition scoring using data fusion.
 - Wiki structure created.
 
