@@ -14,7 +14,7 @@ This project follows that structure by collecting raw environmental data, proces
 
 | DIKW Layer | Project Mapping |
 |---|---|
-| Data | Raw temperature, humidity, pressure, air-quality/gas reading, battery level, timestamp, BLE status |
+| Data | Raw air quality reading |
 | Information | Filtered readings, node ID, record ID, data age, collection status, upload status |
 | Knowledge | Environmental condition score and room classification |
 | Wisdom | Dashboard warnings and actuator/status output to support monitoring decisions |
