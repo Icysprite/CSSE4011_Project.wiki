@@ -21,7 +21,11 @@ The system consists of four main components:
 
 ## High-Level System Flow
 ```text
-Thingy:52 Sensor Node 1 Thingy:52 Sensor Node 2 Thingy:52 Sensor Node 3 ←→ Thingy:52 Sensor Node 4 Thingy:52 Sensor Node 5
+Thingy:52 Sensor Node 1 ←→ Thingy:52 Sensor Node 2
+                                    ↕ BLE Flooding
+         Thingy:52 Sensor Node 3 ←→ Thingy:52 Sensor Node 4
+                                    ↕
+              Thingy:52 Sensor Node 5
                         ↓ BLE (passive receive)
               nRF52840 Mobile Node
                         ↕ BLE NUS (permanent)
