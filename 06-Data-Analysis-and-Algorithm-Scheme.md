@@ -39,8 +39,6 @@ risk_score =
     0.10 × pressure_anomaly_risk
 ```
 
-If air-quality or gas data is unavailable, the score can be adjusted to use temperature, humidity, and pressure only.
-
 ## Condition Classification
 
 | Risk Score | Classification |
