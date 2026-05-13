@@ -62,6 +62,6 @@ The wisdom layer converts the classification into actionable outputs:
 - the PC dashboard displays the fused estimates, per-node readings, and current classification to support ongoing monitoring decisions.
 
 ## DIKW Scenario Example
-Five sensor nodes distributed across a library floor begin sampling following a `CMD_MEASURE` command. eCO2 readings from all five nodes are flooded through the BLE mesh and received by the mobile node, which relays them to the base node over NUS. The base node runs the Kalman filter, fusing all five readings into a single building-wide eCO2 estimate. The estimate rises above 2000 ppm, triggering a Poor classification. The base node activates the buzzer and sends an alert to the PC dashboard, prompting the operator to investigate ventilation in the monitored space.
+Five sensor nodes distributed across a building floor begin sampling following a `CMD_MEASURE` command. eCO2 readings from all five nodes are flooded through the BLE mesh and received by the mobile node, which relays them to the base node over NUS. The base node runs the Kalman filter, fusing all five readings into a single building-wide eCO2 estimate. The estimate rises above 2000 ppm, triggering a Poor classification. The base node activates the buzzer and sends an alert to the PC dashboard, prompting the operator to investigate ventilation in the monitored space.
 
 This converts raw eCO2 readings from five distributed nodes into a single actionable monitoring output.
