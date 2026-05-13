@@ -1,118 +1,110 @@
-# BLE Data Muling Communication Design
+# BLE Mesh Communication Design
 
 ## Wireless Networking Protocol
-
 The project uses **Bluetooth Low Energy** as the wireless networking protocol.
 
-BLE is used for two main wireless links:
+BLE is used for the following communication links:
+1. Mesh flooding between fixed sensor nodes
+2. Passive BLE receive from mesh to mobile node
+3. Nordic UART Service (NUS) between mobile node and base node
 
-1. Fixed sensor node to mobile mule
-2. Mobile mule to base node
-
-The base node then forwards the received data to the PC dashboard using USB serial.
+The base node forwards received data to the PC dashboard over USB serial. The PC issues commands back into the network via JSON over the same serial link.
 
 ## Network Topology
-
 ```text
-Fixed Sensor Node 1
-Fixed Sensor Node 2
-Fixed Sensor Node 3
-Fixed Sensor Node 4
-Fixed Sensor Node 5
-        ↓ BLE
-Mobile Mule Node
-        ↓ BLE
-Base Node
-        ↓ USB Serial
+Thingy:52 Sensor Nodes (1–5)
+    [BLE mesh flooding between nodes]
+        ↓ BLE (passive receive)
+nRF52840 Mobile Node
+        ↕ BLE NUS (permanent)
+nRF52840 Base Node
+        ↕ USB Serial (JSON)
 PC Dashboard
 ```
 
-## Why This Is Data Muling
-
-The fixed sensor nodes do not continuously stream data to the base. Instead, each node stores records locally. The mobile mule physically moves near each fixed node, collects the stored records, and later uploads them to the base node.
+## Why This Is a BLE Mesh
+The fixed sensor nodes do not communicate directly with a central node. Instead, each node broadcasts its own readings and rebroadcasts readings received from neighbouring nodes, propagating data hop-by-hop across the mesh until it reaches the mobile node. This allows the system to cover a large sparse indoor space without requiring every node to be in direct range of the mobile node or base node.
 
 The data path is:
-
 ```text
-store → carry → forward
+measure → flood → receive → relay → forward
 ```
 
-## Sensor Node to Mule Protocol
+## Command and Acknowledgement Flow
 
 ```mermaid
 sequenceDiagram
-    participant S as Fixed Sensor Node
-    participant M as Mobile Mule
+    participant PC as PC Dashboard
+    participant B as Base Node
+    participant M as Mobile Node
+    participant S1 as Sensor Node 1
+    participant S2 as Sensor Node 2
+    participant S3 as Sensor Node 3
 
-    S->>S: Sample sensors periodically
-    S->>S: Store record in local buffer
-    S->>M: Advertise node ID and data availability
-    M->>S: Connect over BLE
-    M->>S: GET_RECORD_COUNT
-    S->>M: Send RECORD_COUNT
-    M->>S: GET_RECORDS
-    S->>M: Send stored records
-    M->>S: ACK_RECEIVED
-    S->>S: Mark records as delivered
-    M->>S: Disconnect
+    PC->>B: JSON command (e.g. start measuring)
+    B->>M: Relay command over NUS
+    M->>S1: Flood command into mesh
+    S1->>S2: Flood command
+    S2->>S3: Flood command
+    S1->>M: ACK flooded back
+    S2->>S1: ACK flooded back
+    S3->>S2: ACK flooded back
+    M->>B: Forward ACKs over NUS
+    B->>PC: Report ACK status
+    Note over B,PC: Alert raised if any node fails to ACK
 ```
 
-## Mule to Base Protocol
+## Data Flooding and Relay Flow
 
 ```mermaid
 sequenceDiagram
-    participant M as Mobile Mule
+    participant S1 as Sensor Node 1
+    participant S2 as Sensor Node 2
+    participant S3 as Sensor Node 3
+    participant M as Mobile Node
     participant B as Base Node
     participant PC as PC Dashboard
 
-    M->>B: Connect over BLE
-    M->>B: UPLOAD_START
-    M->>B: Send collected records
-    B->>M: ACK_UPLOAD
-    M->>M: Clear uploaded records
-    B->>PC: Forward data over USB serial
+    S1->>S1: Wake, sample sensors
+    S1->>S2: Flood sensor record
+    S2->>S2: Wake, sample sensors
+    S2->>S3: Flood sensor records
+    S3->>S3: Wake, sample sensors
+    S3->>M: Flood sensor records
+    S2->>M: Flood sensor records
+    S1->>M: Flood sensor records
+    M->>B: Relay records over NUS
+    B->>PC: Forward over USB serial
     PC->>PC: Update dashboard
 ```
 
 ## Message Types
-
 | Message | Direction | Purpose |
 |---|---|---|
-| `ADV_NODE_STATUS` | Sensor node to mule | Advertises node ID and data availability |
-| `GET_RECORD_COUNT` | Mule to sensor node | Requests number of stored records |
-| `RECORD_COUNT` | Sensor node to mule | Reports number of stored records |
-| `GET_RECORDS` | Mule to sensor node | Requests buffered sensor records |
-| `SENSOR_RECORD` | Sensor node to mule | Transfers one sensor record |
-| `ACK_RECEIVED` | Mule to sensor node | Confirms successful reception |
-| `UPLOAD_START` | Mule to base | Starts upload session |
-| `UPLOAD_RECORD` | Mule to base | Sends collected record to base |
-| `ACK_UPLOAD` | Base to mule | Confirms upload success |
+| `CMD_MEASURE` | PC → base → mobile → mesh | Command nodes to wake and begin sampling |
+| `CMD_SLEEP` | PC → base → mobile → mesh | Command nodes to enter sleep |
+| `CMD_ACK` | Mesh → mobile → base → PC | Node acknowledgement of received command |
+| `SENSOR_RECORD` | Node → mesh → mobile → base | Flooded sensor reading with node ID and message ID |
+| `ALERT` | Base → PC | Raised when a node fails to acknowledge within timeout |
 
 ## Example Sensor Record
-
 ```json
 {
   "node_id": "NODE_1",
-  "record_id": 15,
+  "message_id": 42,
   "timestamp_s": 120,
   "temperature_c": 24.3,
   "humidity_percent": 58.2,
-  "pressure_hpa": 1012.6,
-  "air_quality": 120,
-  "battery_mv": 3900
+  "eco2_ppm": 812,
+  "tvoc_ppb": 143
 }
 ```
 
 ## Reliability Features
-
-The BLE communication design includes:
-
-- node identification,
-- record IDs,
-- acknowledgement messages,
-- duplicate prevention,
-- local buffering,
-- upload confirmation,
-- stale-data detection.
-
-These features make the wireless networking design more than a simple one-way BLE message.
+The BLE mesh communication design includes:
+- **message IDs** — each flooded message carries a unique ID so nodes can detect and discard already-seen messages, preventing indefinite echoing across the mesh,
+- **command acknowledgement** — each node ACKs received commands back through the mesh to the base node,
+- **node registry** — the base node maintains a list of expected nodes and checks all ACKs are received before proceeding,
+- **alert on missing ACK** — if a node fails to acknowledge within a timeout, an alert is raised and must be acknowledged by management before the system proceeds with available nodes,
+- **permanent NUS connection** — the mobile node maintains a continuous connection to the base node, avoiding repeated connection overhead,
+- **JSON command interface** — the PC issues structured commands to the network via serial, allowing runtime control of node behaviour.
