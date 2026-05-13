@@ -49,6 +49,74 @@ flowchart LR
     D <-->|USB Serial JSON| E["PC Dashboard\nVisualisation\nEnvironmental analysis"]
 ```
 
+## Top-Level Software Flowcharts
+
+### Sensor Node (Thingy:52)
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise BLE and sensors]
+    B --> C[Enter sleep]
+    C --> D[Wake after sleep interval]
+    D --> E[Open listen window]
+    E --> F{Command received?}
+    F -->|No| C
+    F -->|Yes| G{Command type?}
+    G -->|CMD_SLEEP| C
+    G -->|CMD_MEASURE| H[Send CMD_ACK via mesh]
+    H --> I[Sample sensors]
+    I --> J[Create sensor record with message ID]
+    J --> K[Flood record into mesh]
+    K --> L[Rebroadcast records received from neighbours]
+    L --> E
+```
+
+### Mobile Node (nRF52840)
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise BLE and NUS]
+    B --> C[Connect to base node over NUS]
+    C --> D[Passively listen for BLE mesh advertisements]
+    D --> E{Data received from mesh?}
+    E -->|Yes| F[Check message ID]
+    F --> G{Already seen?}
+    G -->|Yes| D
+    G -->|No| H[Forward record to base node over NUS]
+    H --> D
+    E -->|No| I{Command received from base over NUS?}
+    I -->|No| D
+    I -->|Yes| J[Flood command into mesh]
+    J --> D
+```
+
+### Base Node (nRF52840)
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise NUS and USB serial]
+    B --> C[Connect to mobile node over NUS]
+    C --> D{Data received from mobile node?}
+    D -->|Yes| E[Forward record to PC over USB serial]
+    E --> F[Check node registry for ACKs]
+    F --> G{All nodes acknowledged?}
+    G -->|No| H{Timeout reached?}
+    H -->|No| D
+    H -->|Yes| I[Raise alert to PC]
+    I --> J{Alert acknowledged by management?}
+    J -->|No| I
+    J -->|Yes| D
+    G -->|Yes| D
+    D -->|No| K{JSON command received from PC?}
+    K -->|No| D
+    K -->|Yes| L[Relay command to mobile node over NUS]
+    L --> M{Air quality threshold crossed?}
+    M -->|Yes| N[Trigger buzzer]
+    N --> D
+    M -->|No| D
+```
+
+
 ## Data Flow
 1. Each sensor node wakes periodically on an RTC interrupt and enters a listen window, scanning for a command propagated through the mesh.
 2. On receiving a command, each node acknowledges via the same flooding path. The base node checks received acknowledgements against its node registry. If a node fails to acknowledge within the timeout, an alert is raised and must be acknowledged by management before the system proceeds with available nodes.
