@@ -57,18 +57,22 @@ flowchart LR
 flowchart TD
     A([Start]) --> B[Initialise BLE and sensors]
     B --> C[Enter sleep]
-    C --> D[Wake after sleep interval]
-    D --> E[Open listen window]
-    E --> F{Command received?}
-    F -->|No| C
-    F -->|Yes| G{Command type?}
-    G -->|CMD_SLEEP| C
-    G -->|CMD_MEASURE| H[Send CMD_ACK via mesh]
-    H --> I[Sample sensors]
-    I --> J[Create sensor record with message ID]
-    J --> K[Flood record into mesh]
-    K --> L[Rebroadcast records received from neighbours]
-    L --> E
+    C --> D[Open listen window]
+    D --> E{Command received?}
+    E -->|No| C
+    E -->|Yes| F{Command type?}
+    F -->|CMD_SLEEP| C
+    F -->|CMD_MEASURE| G[Send CMD_ACK via mesh]
+    G --> H[Sample sensors]
+    H --> I[Create sensor record with message ID]
+    I --> J[Flood record into mesh]
+    J --> K[Rebroadcast records received from neighbours]
+    K --> L[Open listen window]
+    L --> M{Command received?}
+    M -->|No| H
+    M -->|Yes| N{Command type?}
+    N -->|CMD_SLEEP| C
+    N -->|CMD_MEASURE| H
 ```
 
 ### Mobile Node (nRF52840)
