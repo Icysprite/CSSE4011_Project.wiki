@@ -40,15 +40,23 @@ sequenceDiagram
     participant S1 as Sensor Node 1
     participant S2 as Sensor Node 2
     participant S3 as Sensor Node 3
+    participant S4 as Sensor Node 4
+    participant S5 as Sensor Node 5
 
     PC->>B: JSON command (e.g. start measuring)
     B->>M: Relay command over NUS
     M->>S1: Flood command into mesh
     S1->>S2: Flood command
     S2->>S3: Flood command
+    S3->>S4: Flood command
+    S4->>S5: Flood command
+
     S1->>M: ACK flooded back
     S2->>S1: ACK flooded back
     S3->>S2: ACK flooded back
+    S4->>S3: ACK flooded back
+    S5->>S4: ACK flooded back
+
     M->>B: Forward ACKs over NUS
     B->>PC: Report ACK status
     Note over B,PC: Alert raised if any node fails to ACK
@@ -61,18 +69,32 @@ sequenceDiagram
     participant S1 as Sensor Node 1
     participant S2 as Sensor Node 2
     participant S3 as Sensor Node 3
+    participant S4 as Sensor Node 4
+    participant S5 as Sensor Node 5
     participant M as Mobile Node
     participant B as Base Node
     participant PC as PC Dashboard
 
     S1->>S1: Wake, sample sensors
     S1->>S2: Flood sensor record
+
     S2->>S2: Wake, sample sensors
     S2->>S3: Flood sensor records
+
     S3->>S3: Wake, sample sensors
+    S3->>S4: Flood sensor records
+
+    S4->>S4: Wake, sample sensors
+    S4->>S5: Flood sensor records
+
+    S5->>S5: Wake, sample sensors
+    S5->>M: Flood sensor records
+
+    S4->>M: Flood sensor records
     S3->>M: Flood sensor records
     S2->>M: Flood sensor records
     S1->>M: Flood sensor records
+
     M->>B: Relay records over NUS
     B->>PC: Forward over USB serial
     PC->>PC: Update dashboard
