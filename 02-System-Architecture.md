@@ -73,49 +73,100 @@ flowchart TD
     M -->|No| H
 ```
 
-### Mobile Node (nRF52840)
+### Mobile Node to Sensor Nodes
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Initialise BLE and NUS]
-    B --> C[Connect to base node over NUS]
-    C --> D[Passively listen for BLE mesh advertisements]
-    D --> E{Data received from mesh?}
-    E -->|Yes| F[Check message ID]
-    F --> G{Already seen?}
-    G -->|Yes| D
-    G -->|No| H[Forward record to base node over NUS]
-    H --> D
-    E -->|No| I{Command received from base over NUS?}
-    I -->|No| D
-    I -->|Yes| J[Flood command into mesh]
-    J --> D
+    A([Start]) --> B[Initialise BLE scanner and NUS client]
+    B --> C{Carrying sleep command?}
+
+    C -->|Yes| D[Scan for sensor nodes]
+    D --> E{Sensor node found?}
+    E -->|No| D
+    E -->|Yes| F[Connect to sensor node over NUS]
+    F --> G[Send sleep command]
+    G --> H[Wait for sensor node ACK]
+    H --> I{ACK received?}
+
+    I -->|Yes| J[Mark sensor node as acknowledged]
+    I -->|No| K[Disconnect and retry later]
+
+    J --> L{All sensor nodes acknowledged?}
+    L -->|No| D
+    L -->|Yes| M[Stop broadcasting sleep command]
+    M --> N[Clear sleep command from mobile buffer]
+    N --> C
+
+    K --> D
+
+    C -->|No| O[Listen for environmental data from sensor nodes]
+    O --> P{Sensor data received?}
+    P -->|No| O
+    P -->|Yes| Q[Check node ID and record ID]
+    Q --> R{Record already received?}
+    R -->|Yes| O
+    R -->|No| S[Store environmental record in mobile buffer]
+    S --> T[Optionally send ACK to sensor node]
+    T --> O
+```
+
+### Mobile Node to Base Node
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise BLE NUS client]
+    B --> C[Scan for base node]
+    C --> D{Base node found?}
+
+    D -->|No| C
+    D -->|Yes| E[Connect to base node over NUS]
+
+    E --> F{Sensor records in buffer?}
+    F -->|Yes| G[Send buffered records to base]
+    G --> H[Wait for base ACK]
+    H --> I{ACK received?}
+
+    I -->|Yes| J[Remove uploaded records from buffer]
+    I -->|No| K[Keep records for next upload attempt]
+
+    J --> L{Command received from base?}
+    K --> L
+    F -->|No| L
+
+    L -->|Yes| M[Store command for sensor nodes]
+    L -->|No| E
+
+    M --> E
 ```
 
 ### Base Node (nRF52840)
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Initialise NUS and USB serial]
+    A([Start]) --> B[Initialise NUS, USB serial, and buzzer]
     B --> C[Connect to mobile node over NUS]
     C --> D{Data received from mobile node?}
-    D -->|Yes| E[Forward record to PC over USB serial]
-    E --> F[Check node registry for ACKs]
-    F --> G{All nodes acknowledged?}
-    G -->|No| H{Timeout reached?}
-    H -->|No| D
-    H -->|Yes| I[Raise alert to PC]
-    I --> J{Alert acknowledged by management?}
-    J -->|No| I
-    J -->|Yes| D
-    G -->|Yes| D
-    D -->|No| K{JSON command received from PC?}
-    K -->|No| D
-    K -->|Yes| L[Relay command to mobile node over NUS]
-    L --> M{Air quality threshold crossed?}
-    M -->|Yes| N[Trigger buzzer]
-    N --> D
+
+    D -->|Yes| E[Forward sensor record to PC over USB serial]
+    E --> F{Air quality threshold crossed?}
+    F -->|Yes| G[Trigger buzzer]
+    F -->|No| H[Check node registry for ACKs]
+    G --> H
+
+    H --> I{All nodes acknowledged?}
+    I -->|Yes| D
+    I -->|No| J{Timeout reached?}
+    J -->|No| D
+    J -->|Yes| K[Raise alert to PC]
+
+    K --> L{Alert acknowledged by management?}
+    L -->|No| K
+    L -->|Yes| D
+
+    D -->|No| M{JSON command received from PC?}
     M -->|No| D
+    M -->|Yes| N[Relay command to mobile node over NUS]
+    N --> D
 ```
 
 
