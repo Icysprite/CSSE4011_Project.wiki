@@ -60,19 +60,17 @@ flowchart TD
     C --> D[Open listen window]
     D --> E{Command received?}
     E -->|No| C
-    E -->|Yes| F{Command type?}
-    F -->|CMD_SLEEP| C
-    F -->|CMD_MEASURE| G[Send CMD_ACK via mesh]
+    E -->|Yes| F{CMD_MEASURE?}
+    F -->|No| C
+    F -->|Yes| G[Send CMD_ACK via mesh]
     G --> H[Sample sensors]
     H --> I[Create sensor record with message ID]
     I --> J[Flood record into mesh]
     J --> K[Rebroadcast records received from neighbours]
     K --> L[Open listen window]
-    L --> M{Command received?}
+    L --> M{CMD_SLEEP received?}
+    M -->|Yes| C
     M -->|No| H
-    M -->|Yes| N{Command type?}
-    N -->|CMD_SLEEP| C
-    N -->|CMD_MEASURE| H
 ```
 
 ### Mobile Node (nRF52840)
