@@ -6,12 +6,12 @@ The project uses data fusion and scoring to convert raw environmental readings i
 
 Raw sensor readings include:
 
-- temperature,
-- humidity,
-- pressure,
-- air quality / gas reading, if available,
-- battery level,
-- timestamp.
+- temperature
+- humidity
+- pressure
+- air quality reading
+- battery level
+- timestamp
 
 These values are filtered, normalised, and combined into a condition score.
 
