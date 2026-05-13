@@ -28,7 +28,7 @@ The base node forwards the collected data to the dashboard.
 
 The project aims to:
 
-1. Develop fixed BLE sensor nodes that collect and buffer environmental readings.
+1. Develop fixed BLE sensor nodes that collect and store environmental readings.
 2. Develop a mobile BLE mule that discovers sensor nodes and retrieves stored records.
 3. Develop a BLE base node that receives uploaded data from the mule.
 4. Forward received data from the base node to a PC dashboard.
@@ -41,7 +41,7 @@ The final system should demonstrate the following complete pipeline:
 
 ```text
 Sensor reading
-→ local buffering
+→ local sensing and storing
 → BLE collection by mobile mule
 → BLE upload to base node
 → USB serial transfer to PC
