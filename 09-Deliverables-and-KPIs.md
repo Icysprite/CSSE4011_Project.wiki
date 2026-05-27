@@ -14,10 +14,9 @@ The project will deliver:
 ## KPI Table
 | Deliverable | KPI |
 |---|---|
-| Fixed sensor node sampling | Each sensor node samples eCO2, TVOC, temperature, and humidity at a configurable interval after receiving `CMD_MEASURE` |
-| BLE mesh flooding | Sensor records propagate hop-by-hop across all five nodes and are received by the mobile node |
+| Fixed sensor node sampling | Each sensor node samples eCO2, TVOC, temperature, and humidity after receiving `CMD_MEASURE` |
+| BLE mesh flooding | Sensor records propagate hop-by-hop across all nodes and are received by the mobile node |
 | Command propagation | `CMD_MEASURE` and `CMD_SLEEP` issued from the PC propagate through the mesh and are received by all nodes |
-| Node acknowledgement | All five nodes send `CMD_ACK` back through the mesh to the base node upon receiving a command |
 | Mobile node relay | Mobile node successfully receives flooded records and forwards them to the base node over a permanent NUS connection |
 | Base node serial bridge | Base node forwards received records to the PC dashboard over USB serial |
 | Kalman filter fusion | Base node fuses eCO2 and TVOC readings from all five nodes using independent linear Kalman filters |
