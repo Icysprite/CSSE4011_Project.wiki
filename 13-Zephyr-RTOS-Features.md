@@ -1,3 +1,7 @@
+Here's the full updated section:
+
+---
+
 # Zephyr RTOS Features
 
 ## Zephyr Usage
@@ -18,6 +22,7 @@ The embedded nodes in this project use Zephyr RTOS for sensor sampling, BLE comm
 | GPIO driver | Controls the buzzer on the base node, triggered when the Kalman filter output exceeds the Poor classification threshold for eCO2 or TVOC |
 | UART / USB serial | Forwards sensor records and Kalman filter outputs from the base node to the PC dashboard; receives JSON commands from the PC |
 | Logging subsystem | Used across all node types to debug BLE state, flooding behaviour, Kalman filter state, and sensor readings during development |
+| Watchdog (`wdt0`) | All three node types — resets the device if any thread hangs or the system becomes unresponsive within the timeout period |
 
 ## Bluetooth LE and NUS
 Zephyr's BLE stack is used across all three node types. Sensor nodes use BLE to flood sensor records and commands through the mesh. The mobile node passively listens for flooded advertisements and maintains a permanent NUS connection to the base node. NUS provides a reliable bidirectional UART-like channel over BLE, used to relay sensor data upstream and commands downstream without repeated connection overhead.
@@ -35,10 +40,13 @@ Each node runs two concurrent Zephyr threads:
 
 **Base node (nRF52840):**
 - NUS thread — receives sensor records from mobile node over NUS and passes them to the application thread via `k_msgq`. Receives JSON commands from PC over USB serial and relays them to the mobile node.
-- Application thread — receives records from `k_msgq`, runs Kalman filter update step for eCO2 and TVOC, classifies air quality, triggers buzzer via GPIO if Poor threshold is crossed, and forwards results to PC over USB serial.
+- Application thread — receives records from `k_msgq`, runs Kalman filter update step for eCO2 and TVOC at end of each sniff window, classifies air quality, triggers buzzer via GPIO if Poor threshold is crossed, and forwards results to PC over USB serial.
 
 ## Sleep and Wake
 Sensor nodes use `k_sleep` in the sampling thread to sleep between sensor reads during the measuring cycle. When idle — waiting for `CMD_MEASURE` — the node sleeps between listen windows via `k_sleep`. Zephyr's power management subsystem (`CONFIG_PM=y`) drops the nRF52832 into an appropriate low-power hardware state when both threads are idle, extending battery life.
 
 ## Kalman Filter
-The base node runs two independent linear Kalman filters in the application thread — one for eCO2 and one for TVOC. The filter update step runs each time a new sensor record is received from any of the five nodes via `k_msgq`, producing a refined building-wide estimate that drives the air quality classification and buzzer alert logic.
+The base node runs two independent linear Kalman filters in the application thread — one for eCO2 and one for TVOC. The filters are updated once per sniff window after an end-of-window marker is received from the mobile node, producing a refined building-wide estimate that drives the air quality classification and buzzer alert logic.
+
+## Watchdog Timer
+All three node types — Thingy:52 sensor nodes, mobile node, and base node — implement a hardware watchdog timer using Zephyr's watchdog driver API (`CONFIG_WATCHDOG=y`). A dedicated low-priority feed thread calls `wdt_feed()` periodically. If any thread hangs and prevents the feed thread from running within the timeout period, the watchdog resets the device automatically.
