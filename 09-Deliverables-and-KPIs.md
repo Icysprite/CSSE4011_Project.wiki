@@ -9,6 +9,7 @@ The project will deliver:
 5. PC dashboard
 6. Linear Kalman filter for eCO2 and TVOC fusion
 7. Air quality classification and buzzer alert
+8. Blockchain ensures data integrity
 
 ## KPI Table
 | Deliverable | KPI |
