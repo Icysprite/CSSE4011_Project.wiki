@@ -18,19 +18,19 @@
 
 | Task | Status |
 |---|---|
-| Confirm available hardware | In progress |
-| Set up Thingy:52 development environment | Not started |
-| Read eCO2, TVOC, temperature, and humidity from Thingy:52 | Not started |
-| Implement command-driven sampling on sensor nodes | Not started |
-| Implement BLE mesh flooding on sensor nodes | Not started |
-| Implement message deduplication on mobile node | Not started |
-| Implement NUS relay on mobile node | Not started |
-| Implement NUS bridge and JSON command handling on base node | Not started |
-| Implement linear Kalman filter on base node | Not started |
-| Implement air quality classification and buzzer alert | Not started |
-| Implement base-to-dashboard serial output | Not started |
-| Implement dashboard visualisation | Not started |
-| Test full system pipeline | Not started |
+| Confirm available hardware | Completed |
+| Set up Thingy:52 development environment | Completed |
+| Read eCO2, TVOC, temperature, and humidity from Thingy:52 | Completed |
+| Implement command-driven sampling on sensor nodes | Completed |
+| Implement BLE mesh flooding on sensor nodes | Completed |
+| Implement message deduplication on mobile node | Completed |
+| Implement NUS relay on mobile node | Completed |
+| Implement NUS bridge and JSON command handling on base node | Completed |
+| Implement linear Kalman filter on base node | Completed |
+| Implement air quality classification and buzzer alert | Completed |
+| Implement base-to-dashboard serial output | Completed |
+| Implement dashboard visualisation | Completed |
+| Test full system pipeline | Completed |
 
 ## Testing Plan
 
